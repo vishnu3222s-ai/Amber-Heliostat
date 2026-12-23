@@ -73,7 +73,7 @@ h1 span,.screen-card h2 span { color: var(--amber); }
 .hud-strip strong { color: #f7d48f; font-family: Consolas,monospace; font-size: 13px; }
 .progress-track { height: 4px; overflow: hidden; border-radius: 8px; background: #49382c; }
 .progress-fill { width: 0; height: 100%; border-radius: inherit; background: linear-gradient(90deg,#d37b35,#ffd27b); transition: width .15s linear; }
-.control-hint { min-height: 42px; margin: 9px 0 12px; color: #b6a18a; font-size: 10px; line-height: 1.45; }
+.control-hint { min-height: 42px; margin: 9px 0 12px; color: #a59079; font-size: 10px; line-height: 1.45; }
 .selected-card { display: grid; grid-template-columns: 30px minmax(0,1fr) auto; align-items: center; gap: 8px; padding: 9px; border: 1px solid #513c2c; border-radius: 7px; background: #1d1510; }
 .selected-icon { color: var(--amber); font-size: 23px; text-align: center; }
 .selected-copy { min-width: 0; }
