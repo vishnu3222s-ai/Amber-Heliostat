@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#101a22" />
+    <title>Heliostat Track Lab</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="Heliostat Track Lab home">
+          <span class="brand-mark" aria-hidden="true">H</span>
+          <span>HELIOSTAT <span class="brand-light">TRACK LAB</span></span>
+        </a>
+        <p class="topbar-note"><span class="status-dot"></span> TRACKING SYSTEM SIMULATION</p>
+      </header>
+
+      <section class="intro">
+        <div>
+          <p class="eyebrow">FIELD TEST 01 <span>·</span> TWO-AXIS TRACKER</p>
+          <h1>Keep the receiver<br /><span>in the beam.</span></h1>
+          <p class="intro-copy">Trace parallel sunlight rays, turn the heliostat, and watch specular reflections move across the receiver.</p>
+        </div>
+        <div class="sun-readout" aria-live="polite">
+          <span class="readout-label">SOLAR POSITION</span>
+          <strong id="solar-readout">--°</strong>
+          <span id="solar-subreadout">Azimuth --° · Elevation --°</span>
+        </div>
+      </section>
+
+      <section class="dashboard" aria-label="Heliostat tracking simulator">
+        <div class="visual-panel">
+          <div class="panel-heading">
+            <div>
+              <span class="section-index">01 / OPTICAL PATH</span>
+              <h2>Live field view</h2>
+            </div>
+            <div class="live-pill"><span class="status-dot"></span><span id="tracking-state">AUTO TRACKING</span></div>
+          </div>
+          <div class="scene-wrap">
+            <canvas id="scene" width="1000" height="520" aria-label="Parallel sunlight rays reflecting from a rotating heliostat toward a receiver tower"></canvas>
+            <div class="scene-legend" aria-hidden="true">
+              <span><i class="legend-sun"></i>Incident rays</span>
+              <span><i class="legend-beam"></i>Reflected beam</span>
+              <span><i class="legend-target"></i>Receiver</span>
+            </div>
+          </div>
+          <div class="metrics-row">
+            <div class="metric">
+              <span class="metric-label">AIM ERROR</span>
+              <strong id="aim-error">--°</strong>
+              <span class="metric-note">from receiver target</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">BEAM QUALITY</span>
+              <strong id="beam-quality">--<small>%</small></strong>
+              <span class="metric-note">angular alignment</span>
+            </div>
+            <div class="metric">
+              <span class="metric-label">DRIVE LOAD</span>
+              <strong id="drive-load">--<small>%</small></strong>
+              <span class="metric-note">estimated actuator effort</span>
+            </div>
+          </div>
+        </div>
+
+        <aside class="control-panel" aria-label="Tracking controls">
+          <div class="panel-heading controls-heading">
+            <div>
+              <span class="section-index">02 / DRIVE CONTROL</span>
+              <h2>Track settings</h2>
+            </div>
+            <span class="gear-icon" aria-hidden="true">⚙</span>
+          </div>
+
+          <div class="mode-switch" role="group" aria-label="Tracking mode">
+            <button id="auto-mode" class="mode-button active" type="button" aria-pressed="true">AUTO</button>
+            <button id="manual-mode" class="mode-button" type="button" aria-pressed="false">MANUAL</button>
+          </div>
+          <p id="mode-description" class="control-hint">Controller calculates the bisector angle and follows the sun.</p>
+
+          <div class="control-block">
+            <div class="control-label">
+              <label for="time-control">Solar time</label>
+              <output id="time-output" for="time-control">12:00</output>
+            </div>
+            <input id="time-control" type="range" min="6" max="18" step="0.1" value="12" />
+            <div class="range-ends"><span>06:00</span><span>18:00</span></div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <label for="azimuth-control">Azimuth drive</label>
+              <output id="azimuth-output" for="azimuth-control">000°</output>
+            </div>
+            <input id="azimuth-control" type="range" min="0" max="360" step="1" value="180" />
+            <div class="range-ends"><span>North 000°</span><span>360°</span></div>
+          </div>
+
+          <div class="control-block">
+            <div class="control-label">
+              <label for="tilt-control">Mirror pitch</label>
+              <output id="tilt-output" for="tilt-control">45°</output>
+            </div>
+            <input id="tilt-control" type="range" min="0" max="90" step="1" value="45" />
+            <div class="range-ends"><span>Flat 0°</span><span>Vertical 90°</span></div>
+          </div>
+
+          <button id="reset-tracker" class="reset-button" type="button">
+            <span aria-hidden="true">↺</span> Re-align tracker
+          </button>
+
+          <div class="mechanism-card">
+            <span class="mechanism-icon" aria-hidden="true">⌁</span>
+            <div>
+              <strong>Two-axis gimbal</strong>
+              <p>Azimuth slewing ring + elevation hinge</p>
+            </div>
+            <span class="mechanism-state" id="mechanism-state">READY</span>
+          </div>
+        </aside>
+      </section>
+
+      <footer class="footer-note">
+        <span>MODEL PARAMETERS</span>
+        <span>Site latitude 35° N <i></i> Declination +15° <i></i> Receiver height 12 m</span>
+        <span class="footer-disclaimer">Concept simulation · not a field controller</span>
+      </footer>
+    </main>
+    <script type="module" src="./src/main.js"></script>
+  </body>
+</html>
