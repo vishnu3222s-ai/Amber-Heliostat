@@ -110,6 +110,48 @@ input {
   box-shadow: 0 0 10px rgb(120 225 190 / 75%);
 }
 
+.status-dot.inactive {
+  background: #65777d;
+  box-shadow: none;
+}
+
+.sun-sensor {
+  display: grid;
+  grid-template-columns: 8px auto 1fr;
+  align-items: center;
+  gap: 8px;
+  margin: -4px 0 19px;
+  padding: 10px 11px;
+  border: 1px solid #31574e;
+  border-radius: 7px;
+  background: #172a2c;
+}
+
+.sun-sensor.inactive {
+  border-color: #3a484d;
+  background: #1b272d;
+}
+
+.sensor-label {
+  color: #8da49f;
+  font-family: "DM Mono", monospace;
+  font-size: 8px;
+  letter-spacing: 0.08em;
+}
+
+.sun-sensor strong {
+  justify-self: end;
+  color: var(--mint);
+  font-family: "DM Mono", monospace;
+  font-size: 9px;
+  font-weight: 500;
+  text-align: right;
+}
+
+.sun-sensor.inactive strong {
+  color: #a0adb0;
+}
+
 .intro {
   display: flex;
   align-items: end;

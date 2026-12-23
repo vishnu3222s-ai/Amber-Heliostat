@@ -9,6 +9,10 @@ const resetButton = document.querySelector("#reset-tracker");
 
 const SITE_LATITUDE = 35 * Math.PI / 180;
 const SOLAR_DECLINATION = 15 * Math.PI / 180;
+const DIRECT_NORMAL_IRRADIANCE = 950;
+const COLLECTOR_AREA = 4.05;
+const SUNLIGHT_DETECTION_MIN_ALTITUDE = 3 * Math.PI / 180;
+const COLLECTOR_ACTIVATION_THRESHOLD = 0.1;
 const HELIOSTAT_POSITION = { east: 0, north: 0, up: 1.8 };
 const RECEIVER_POSITION = { east: 9, north: 2, up: 12 };
 let trackingMode = "auto";
@@ -37,6 +41,11 @@ function solarPosition(time) {
   const altitude = Math.asin(Math.max(-1, Math.min(1, up)));
   const azimuth = (Math.atan2(east, north) * 180 / Math.PI + 360) % 360;
   return { direction: normalize({ east, north, up }), altitude, azimuth };
+}
+
+function detectsSunlight(solar) {
+  return solar.altitude >= SUNLIGHT_DETECTION_MIN_ALTITUDE
+    && DIRECT_NORMAL_IRRADIANCE > 0;
 }
 
 function targetDirection() {
@@ -91,38 +100,52 @@ function formatTime(decimalHours) {
   return `${String(normalizedHours).padStart(2, "0")}:${String(normalizedMinutes).padStart(2, "0")}`;
 }
 
-function updateReadouts(solar, target, azimuth, tilt, reflected) {
-  const aimError = Math.acos(Math.max(-1, Math.min(1, dot(reflected, target)))) * 180 / Math.PI;
-  const quality = Math.max(0, Math.round(100 * Math.exp(-((aimError / 8) ** 2))));
-  const azimuthEffort = Math.min(azimuth, 360 - azimuth) / 180;
-  const driveLoad = Math.round(Math.min(99, 12 + Math.abs(tilt) * 0.38 + azimuthEffort * 22));
+function updateReadouts(solar, target, azimuth, tilt, reflected, sunlightDetected, collectorPower) {
+  const aimError = sunlightDetected
+    ? Math.acos(Math.max(-1, Math.min(1, dot(reflected, target)))) * 180 / Math.PI
+    : null;
+  const quality = aimError === null
+    ? null
+    : Math.max(0, Math.round(100 * Math.exp(-((aimError / 8) ** 2))));
   const altitudeDegrees = solar.altitude * 180 / Math.PI;
 
   document.querySelector("#solar-readout").textContent = `${Math.round(altitudeDegrees)}°`;
   document.querySelector("#solar-subreadout").textContent =
-    `Azimuth ${Math.round(solar.azimuth).toString().padStart(3, "0")}° · Elevation ${Math.round(altitudeDegrees)}°`;
-  document.querySelector("#aim-error").textContent = `${aimError.toFixed(1)}°`;
-  document.querySelector("#beam-quality").innerHTML = `${quality}<small>%</small>`;
-  document.querySelector("#drive-load").innerHTML = `${driveLoad}<small>%</small>`;
+    `Azimuth ${Math.round(solar.azimuth).toString().padStart(3, "0")}° · Elevation ${altitudeDegrees.toFixed(1)}°`;
+  document.querySelector("#aim-error").textContent = aimError === null ? "--" : `${aimError.toFixed(1)}°`;
+  document.querySelector("#beam-quality").innerHTML = quality === null ? "--" : `${quality}<small>%</small>`;
+  document.querySelector("#collector-power").innerHTML = `${collectorPower.toFixed(1)}<small> kW</small>`;
+  const sensor = document.querySelector("#sun-sensor");
+  sensor.classList.toggle("inactive", !sunlightDetected);
+  document.querySelector("#sun-sensor-indicator").classList.toggle("inactive", !sunlightDetected);
+  document.querySelector("#sun-sensor-state").textContent = sunlightDetected
+    ? `DETECTED · ${DIRECT_NORMAL_IRRADIANCE} W/m²`
+    : "NO LIGHT · 0 W/m²";
   document.querySelector("#time-output").textContent = formatTime(Number(timeControl.value));
   document.querySelector("#azimuth-output").textContent = `${Math.round(azimuth).toString().padStart(3, "0")}°`;
   document.querySelector("#tilt-output").textContent = `${Math.round(tilt)}°`;
 
   const state = document.querySelector("#tracking-state");
   const mechanismState = document.querySelector("#mechanism-state");
-  if (trackingMode === "auto") {
+  document.querySelector("#tracking-indicator").classList.toggle("inactive", !sunlightDetected);
+  if (!sunlightDetected) {
+    state.textContent = "NO SUNLIGHT";
+    mechanismState.textContent = "STANDBY";
+  } else if (trackingMode === "auto") {
     state.textContent = "AUTO TRACKING";
-    mechanismState.textContent = "TRACKING";
-  } else if (aimError < 2) {
+    mechanismState.textContent = collectorPower >= COLLECTOR_ACTIVATION_THRESHOLD ? "ACTIVE" : "ALIGN";
+  } else if (collectorPower >= COLLECTOR_ACTIVATION_THRESHOLD && aimError < 2) {
     state.textContent = "MANUAL · ON TARGET";
-    mechanismState.textContent = "ON TARGET";
+    mechanismState.textContent = "ACTIVE";
   } else {
     state.textContent = "MANUAL OVERRIDE";
-    mechanismState.textContent = aimError > 45 ? "CHECK ALIGNMENT" : "ADJUSTING";
+    mechanismState.textContent = collectorPower < COLLECTOR_ACTIVATION_THRESHOLD
+      ? "ALIGN TO SUN"
+      : aimError > 45 ? "CHECK ALIGNMENT" : "ADJUSTING";
   }
 }
 
-function drawScene(sun, normal, reflected, aimError, azimuth, tilt) {
+function drawScene(sun, normal, reflected, aimError, azimuth, tilt, sunlightDetected, collectorActive) {
   const width = canvas.width;
   const height = canvas.height;
   const groundY = 430;
@@ -234,27 +257,33 @@ function drawScene(sun, normal, reflected, aimError, azimuth, tilt) {
     context.restore();
   }
 
-  for (const [index, ray] of sunlightRays.entries()) {
-    drawRay(ray.start, ray.hit, "rgba(255, 189, 86, 0.24)", 5, 14);
-    drawRay(ray.start, ray.hit, index === 1 ? "#ffe2a1" : "rgba(255, 189, 86, 0.72)", index === 1 ? 2 : 1.2, 4);
-  }
-  drawArrowHead(sunlightRays[1].start, sunlightRays[1].hit, "#ffe2a1");
+  if (sunlightDetected) {
+    for (const [index, ray] of sunlightRays.entries()) {
+      drawRay(ray.start, ray.hit, "rgba(255, 189, 86, 0.24)", 5, 14);
+      drawRay(ray.start, ray.hit, index === 1 ? "#ffe2a1" : "rgba(255, 189, 86, 0.72)", index === 1 ? 2 : 1.2, 4);
+    }
+    drawArrowHead(sunlightRays[1].start, sunlightRays[1].hit, "#ffe2a1");
 
-  context.save();
-  context.shadowColor = "#ffbd56";
-  context.shadowBlur = 22;
-  context.fillStyle = "#ffbd56";
-  context.beginPath();
-  context.arc(Math.max(38, Math.min(width - 38, sunPoint.x)), Math.max(38, sunPoint.y), 17, 0, Math.PI * 2);
-  context.fill();
-  context.restore();
-  context.fillStyle = "#ffe4a8";
-  context.beginPath();
-  context.arc(Math.max(38, Math.min(width - 38, sunPoint.x)), Math.max(38, sunPoint.y), 7, 0, Math.PI * 2);
-  context.fill();
-  context.fillStyle = "#ffd98e";
-  context.font = "11px 'DM Mono', monospace";
-  context.fillText("DIRECT SUNLIGHT", Math.max(18, Math.min(width - 150, sunPoint.x - 52)), Math.max(20, sunPoint.y - 27));
+    context.save();
+    context.shadowColor = "#ffbd56";
+    context.shadowBlur = 22;
+    context.fillStyle = "#ffbd56";
+    context.beginPath();
+    context.arc(Math.max(38, Math.min(width - 38, sunPoint.x)), Math.max(38, sunPoint.y), 17, 0, Math.PI * 2);
+    context.fill();
+    context.restore();
+    context.fillStyle = "#ffe4a8";
+    context.beginPath();
+    context.arc(Math.max(38, Math.min(width - 38, sunPoint.x)), Math.max(38, sunPoint.y), 7, 0, Math.PI * 2);
+    context.fill();
+    context.fillStyle = "#ffd98e";
+    context.font = "11px 'DM Mono', monospace";
+    context.fillText("DIRECT SUNLIGHT", Math.max(18, Math.min(width - 150, sunPoint.x - 52)), Math.max(20, sunPoint.y - 27));
+  } else {
+    context.fillStyle = "#8b9b9d";
+    context.font = "11px 'DM Mono', monospace";
+    context.fillText("SUN BELOW HORIZON", 42, 48);
+  }
 
   context.strokeStyle = "#c46e59";
   context.lineWidth = 8;
@@ -276,11 +305,14 @@ function drawScene(sun, normal, reflected, aimError, azimuth, tilt) {
     start: hit,
     end: { x: hit.x + beamOffset.x * 13.8, y: hit.y + beamOffset.y * 13.8 },
   }));
-  for (const [index, ray] of beamRays.entries()) {
-    drawRay(ray.start, ray.end, "rgba(120, 225, 190, 0.2)", 7, 18);
-    drawRay(ray.start, ray.end, index === 1 ? "#c4ffe8" : "rgba(120, 225, 190, 0.78)", index === 1 ? 2.5 : 1.4, 7);
+  const incidence = Math.max(0, dot(sun.direction, normal));
+  if (sunlightDetected && incidence > 0) {
+    for (const [index, ray] of beamRays.entries()) {
+      drawRay(ray.start, ray.end, "rgba(120, 225, 190, 0.2)", 7, 18);
+      drawRay(ray.start, ray.end, index === 1 ? "#c4ffe8" : "rgba(120, 225, 190, 0.78)", index === 1 ? 2.5 : 1.4, 7);
+    }
+    drawArrowHead(beamRays[1].start, beamRays[1].end, "#c4ffe8");
   }
-  drawArrowHead(beamRays[1].start, beamRays[1].end, "#c4ffe8");
 
   context.save();
   context.setLineDash([5, 6]);
@@ -292,12 +324,13 @@ function drawScene(sun, normal, reflected, aimError, azimuth, tilt) {
   context.stroke();
   context.restore();
 
+  const receiverLit = collectorActive && aimError < 3;
   context.save();
-  context.shadowColor = aimError < 3 ? "#78e1be" : "#ff855e";
-  context.shadowBlur = aimError < 3 ? 18 : 6;
-  context.fillStyle = aimError < 3 ? "#c4ffe8" : "#ff855e";
+  context.shadowColor = receiverLit ? "#78e1be" : "#ff855e";
+  context.shadowBlur = receiverLit ? 18 : 0;
+  context.fillStyle = receiverLit ? "#c4ffe8" : "#744b45";
   context.beginPath();
-  context.arc(receiver.x, receiver.y, aimError < 3 ? 5 : 3, 0, Math.PI * 2);
+  context.arc(receiver.x, receiver.y, receiverLit ? 5 : 3, 0, Math.PI * 2);
   context.fill();
   context.restore();
 
@@ -335,11 +368,15 @@ function drawScene(sun, normal, reflected, aimError, azimuth, tilt) {
   context.moveTo(corners[0].x, corners[0].y);
   for (const corner of corners.slice(1)) context.lineTo(corner.x, corner.y);
   context.closePath();
-  context.fillStyle = "rgba(146, 190, 174, 0.84)";
+  context.save();
+  context.fillStyle = "rgba(194, 198, 174, 0.92)";
+  context.shadowColor = "#ffbd56";
+  context.shadowBlur = 15 * incidence;
   context.fill();
-  context.strokeStyle = "#d0e7dc";
+  context.strokeStyle = incidence > 0.1 ? "#ffe2a1" : "#819890";
   context.lineWidth = 2;
   context.stroke();
+  context.restore();
   context.strokeStyle = "#78e1be";
   context.lineWidth = 1;
   context.beginPath();
@@ -349,7 +386,7 @@ function drawScene(sun, normal, reflected, aimError, azimuth, tilt) {
 
   context.fillStyle = "#a9c4bb";
   context.font = "11px 'DM Mono', monospace";
-  context.fillText("HELIOSTAT", mirror.x - 42, groundY + 27);
+  context.fillText("SOLAR COLLECTOR", mirror.x - 56, groundY + 27);
   context.fillStyle = "#81989a";
   context.font = "10px 'DM Mono', monospace";
   context.fillText(`AZ ${Math.round(azimuth).toString().padStart(3, "0")}° · PITCH ${Math.round(tilt)}°`, mirror.x - 71, groundY + 45);
@@ -371,21 +408,27 @@ function update() {
   const time = Number(timeControl.value);
   const solar = solarPosition(time);
   const target = targetDirection();
+  const sunlightDetected = detectsSunlight(solar);
   const ideal = idealOrientation(solar.direction, target);
 
   if (trackingMode === "auto") {
-    azimuthControl.value = String(Math.round(ideal.azimuth));
-    tiltControl.value = String(Math.round(ideal.tilt));
+    azimuthControl.value = String(Math.round(sunlightDetected ? ideal.azimuth : 180));
+    tiltControl.value = String(Math.round(sunlightDetected ? ideal.tilt : 0));
   }
 
   const azimuth = Number(azimuthControl.value);
   const tilt = Number(tiltControl.value);
   const normal = mirrorNormal(azimuth, tilt);
   const reflected = reflectedDirection(solar.direction, normal);
+  const incidence = Math.max(0, dot(solar.direction, normal));
+  const collectorPower = sunlightDetected
+    ? DIRECT_NORMAL_IRRADIANCE * COLLECTOR_AREA * incidence / 1000
+    : 0;
+  const collectorActive = collectorPower >= COLLECTOR_ACTIVATION_THRESHOLD;
   const aimError = Math.acos(Math.max(-1, Math.min(1, dot(reflected, target)))) * 180 / Math.PI;
 
-  updateReadouts(solar, target, azimuth, tilt, reflected);
-  drawScene(solar, normal, reflected, aimError, azimuth, tilt);
+  updateReadouts(solar, target, azimuth, tilt, reflected, sunlightDetected, collectorPower);
+  drawScene(solar, normal, reflected, aimError, azimuth, tilt, sunlightDetected, collectorActive);
 }
 
 function setMode(mode) {

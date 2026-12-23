@@ -21,7 +21,7 @@
         <div>
           <p class="eyebrow">FIELD TEST 01 <span>·</span> TWO-AXIS TRACKER</p>
           <h1>Keep the receiver<br /><span>in the beam.</span></h1>
-          <p class="intro-copy">Trace parallel sunlight rays, turn the heliostat, and watch specular reflections move across the receiver.</p>
+          <p class="intro-copy">A sunlight sensor wakes the collector when daylight reaches the field, then tracks and reflects the beam toward the thermal receiver.</p>
         </div>
         <div class="sun-readout" aria-live="polite">
           <span class="readout-label">SOLAR POSITION</span>
@@ -37,10 +37,10 @@
               <span class="section-index">01 / OPTICAL PATH</span>
               <h2>Live field view</h2>
             </div>
-            <div class="live-pill"><span class="status-dot"></span><span id="tracking-state">AUTO TRACKING</span></div>
+            <div class="live-pill"><span id="tracking-indicator" class="status-dot"></span><span id="tracking-state">AUTO TRACKING</span></div>
           </div>
           <div class="scene-wrap">
-            <canvas id="scene" width="1000" height="520" aria-label="Parallel sunlight rays reflecting from a rotating heliostat toward a receiver tower"></canvas>
+            <canvas id="scene" width="1000" height="520" aria-label="Parallel sunlight rays striking a moving solar collector and reflecting toward a thermal receiver"></canvas>
             <div class="scene-legend" aria-hidden="true">
               <span><i class="legend-sun"></i>Incident rays</span>
               <span><i class="legend-beam"></i>Reflected beam</span>
@@ -59,9 +59,9 @@
               <span class="metric-note">angular alignment</span>
             </div>
             <div class="metric">
-              <span class="metric-label">DRIVE LOAD</span>
-              <strong id="drive-load">--<small>%</small></strong>
-              <span class="metric-note">estimated actuator effort</span>
+              <span class="metric-label">COLLECTOR INPUT</span>
+              <strong id="collector-power">--<small> kW</small></strong>
+              <span class="metric-note">estimated solar power received</span>
             </div>
           </div>
         </div>
@@ -80,14 +80,19 @@
             <button id="manual-mode" class="mode-button" type="button" aria-pressed="false">MANUAL</button>
           </div>
           <p id="mode-description" class="control-hint">Controller calculates the bisector angle and follows the sun.</p>
+          <div id="sun-sensor" class="sun-sensor" role="status" aria-live="polite">
+            <span id="sun-sensor-indicator" class="status-dot"></span>
+            <span class="sensor-label">SUNLIGHT SENSOR</span>
+            <strong id="sun-sensor-state">DETECTED · 950 W/m²</strong>
+          </div>
 
           <div class="control-block">
             <div class="control-label">
               <label for="time-control">Solar time</label>
               <output id="time-output" for="time-control">12:00</output>
             </div>
-            <input id="time-control" type="range" min="6" max="18" step="0.1" value="12" />
-            <div class="range-ends"><span>06:00</span><span>18:00</span></div>
+            <input id="time-control" type="range" min="4" max="20" step="0.1" value="12" />
+            <div class="range-ends"><span>04:00</span><span>20:00</span></div>
           </div>
 
           <div class="control-block">
@@ -115,8 +120,8 @@
           <div class="mechanism-card">
             <span class="mechanism-icon" aria-hidden="true">⌁</span>
             <div>
-              <strong>Two-axis gimbal</strong>
-              <p>Azimuth slewing ring + elevation hinge</p>
+              <strong>Moving solar collector</strong>
+              <p>Tracks direct sunlight on a two-axis gimbal</p>
             </div>
             <span class="mechanism-state" id="mechanism-state">READY</span>
           </div>
@@ -125,7 +130,7 @@
 
       <footer class="footer-note">
         <span>MODEL PARAMETERS</span>
-        <span>Site latitude 35° N <i></i> Declination +15° <i></i> Receiver height 12 m</span>
+        <span>Site latitude 35° N <i></i> Sensor threshold 3° <i></i> DNI 950 W/m²</span>
         <span class="footer-disclaimer">Concept simulation · not a field controller</span>
       </footer>
     </main>
