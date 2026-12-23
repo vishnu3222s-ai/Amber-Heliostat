@@ -27,7 +27,7 @@ button { font: inherit; }
 .topbar,.brand,.topbar-note,.panel-heading,.metrics-row,.metric,.footer-note { display: flex; align-items: center; }
 .topbar { justify-content: space-between; padding-bottom: 17px; border-bottom: 1px solid #392920; }
 .brand { gap: 10px; color: #f5e9d8; font-size: 12px; font-weight: 750; letter-spacing: .13em; text-decoration: none; }
-.brand-light { color: #b6a08b; font-weight: 500; }
+.brand-light { color: #b19983; font-weight: 500; }
 .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #ce8843; border-radius: 8px; color: var(--amber); font-size: 18px; }
 .topbar-note,.eyebrow,.section-index,.readout-label,.metric-label,.footer-note>span:first-child,.mechanism-state,.level-number,.hud-label { font-family: Consolas, monospace; font-size: 9px; letter-spacing: .12em; }
 .topbar-note { gap: 8px; margin: 0; color: #a99989; }
