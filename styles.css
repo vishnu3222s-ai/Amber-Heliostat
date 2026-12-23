@@ -31,7 +31,7 @@ button { font: inherit; }
 .brand-mark { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid #ce8843; border-radius: 8px; color: var(--amber); font-size: 18px; }
 .topbar-note,.eyebrow,.section-index,.readout-label,.metric-label,.footer-note>span:first-child,.mechanism-state,.level-number,.hud-label { font-family: Consolas, monospace; font-size: 9px; letter-spacing: .12em; }
 .topbar-note { gap: 8px; margin: 0; color: #a99989; }
-.topbar-separator { color: #5e4734; }
+.topbar-separator { color: #553f2d; }
 .status-dot { display: inline-block; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px #a7e8c580; }
 .status-dot.inactive { background: #77685b; box-shadow: none; }
 .intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 22px 0 18px; }
