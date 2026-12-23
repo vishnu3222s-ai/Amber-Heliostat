@@ -33,7 +33,7 @@ button { font: inherit; }
 .topbar-note { gap: 8px; margin: 0; color: #a99989; }
 .topbar-separator { color: #553f2d; }
 .status-dot { display: inline-block; flex: 0 0 auto; width: 7px; height: 7px; border-radius: 50%; background: var(--mint); box-shadow: 0 0 10px #a7e8c580; }
-.status-dot.inactive { background: #77685b; box-shadow: none; }
+.status-dot.inactive { background: #776658; box-shadow: none; }
 .intro { display: flex; align-items: end; justify-content: space-between; gap: 24px; padding: 22px 0 18px; }
 .eyebrow { margin: 0 0 9px; color: var(--amber); }
 .eyebrow span+span { padding-left: 7px; color: #70543b; }
