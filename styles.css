@@ -20,7 +20,7 @@ body {
   min-width: 320px;
   min-height: 100vh;
   margin: 0;
-  background: radial-gradient(ellipse at 70% 0%, #382218 0, transparent 38rem), #100d0b;
+  background: radial-gradient(ellipse at 70% 0%, #3a2318 0, transparent 38rem), #100d0b;
 }
 button { font: inherit; }
 .app-shell { width: min(1450px, calc(100% - 56px)); margin: 0 auto; padding: 22px 0 20px; }
