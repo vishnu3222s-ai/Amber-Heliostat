@@ -17,7 +17,7 @@
 
 * { box-sizing: border-box; }
 body {
-  min-width: 320px;
+  min-width: 320p;
   min-height: 100vh;
   margin: 0;
   background: radial-gradient(ellipse at 70% 0%, #382218 0, transparent 38rem), #100d0b;
