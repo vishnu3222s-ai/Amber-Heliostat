@@ -64,7 +64,7 @@ h1 span,.screen-card h2 span { color: var(--amber); }
 .metric-label { color: #a18a70; font-size: 8px; }
 .metric strong { color: #f3e9d9; font-family: Consolas,monospace; font-size: 18px; font-weight: 600; line-height: 1.1; }
 .metric strong small { margin-left: 2px; color: #b49b7f; font-size: 10px; }
-.metric-note { color: #a79480; font-size: 9px; }
+.metric-note { color: #978674; font-size: 9px; }
 .control-panel { padding: 19px 18px 14px; border-left: 1px solid #49372b; background: #261b14; }
 .controls-heading { margin-bottom: 13px; }
 .gear-icon { color: var(--amber); font-size: 19px; }
